@@ -25,20 +25,6 @@
 {% endfor %}
 {% endwith %}
 
-<!-- 
-
-## Demo
-
-연구 및 프로젝트의 데모 페이지
-
-{% for dm in demo %}
-
-- {{ dm.author }}. {{dm.title }} {{ dm.year }} [Internet]. Available from: [{{ dm.url }}]({{ dm.url }})
-
-{% endfor %} 
-
--->
-
 ## Education
 
 교육 자료

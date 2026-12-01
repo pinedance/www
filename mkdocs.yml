@@ -10,7 +10,6 @@ nav:
   # - Blogs: home/blogs.md
   # - Researchs: home/researchs.md
   # - Projects: home/projects.md
-  # - Demos: home/demos.md
   - "ZAYO Soft": zayosoft.md
   - AboutMe: aboutme.md
 
@@ -110,7 +109,6 @@ plugins:
   - macros:
       include_dir: include
       include_yaml:
-        - demo: data/demo.yaml
         - showcase: data/showcase.yaml
 
 extra_css:

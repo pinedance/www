@@ -9,4 +9,3 @@ def define_env(env):
 
     # https://mkdocs-macros-plugin.readthedocs.io/en/latest/macros/#the-define_env-function
     # print( env.conf.data  )
-    # print("DEMO:", env.variables.demo ))
