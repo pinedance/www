@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "base_url": "https://link.pinedance.click",
+  "generated_at": "2026-12-02T00:00:00Z",
+  "categories": [
+    {
+      "id": "writing",
+      "label": "Writing"
+    },
+    {
+      "id": "research",
+      "label": "Research"
+    },
+    {
+      "id": "education",
+      "label": "Education"
+    },
+    {
+      "id": "apps",
+      "label": "Apps & Data"
+    },
+    {
+      "id": "portal",
+      "label": "Portal"
+    }
+  ],
+  "links": [
+    {
+      "name": "blog",
+      "visibility": "public",
+      "category": "writing",
+      "featured": true,
+      "status": "active",
+      "title": "지금의 흔적",
+      "description": "머리 속에 떠오르는 생각들, 피할 수 없었던 삽질들에 대한 비망록",
+      "url": "https://blog.pinedance.click",
+      "short_url": "https://link.pinedance.click/blog",
+      "repo": "https://github.com/pinedance/blog",
+      "vendor": "github"
+    },
+    {
+      "name": "wordsview",
+      "visibility": "public",
+      "category": "writing",
+      "featured": true,
+      "status": "active",
+      "title": "WordsView",
+      "description": "세상의 복잡한 현상을 표현하는 짧은 단어나 용어들을 기록하는 마이크로블로그",
+      "url": "https://wordsview.pinedance.click",
+      "short_url": "https://link.pinedance.click/wordsview",
+      "repo": "https://github.com/pinedance/wordsview",
+      "vendor": "github"
+    },
+    {
+      "name": "mediclassics",
+      "visibility": "public",
+      "category": "writing",
+      "featured": false,
+      "status": "archive",
+      "title": "한의수필",
+      "description": "동아시아 전통의학, 한의학과 관련된 단상 아카이브",
+      "url": "https://mediclassics.pinedance.click",
+      "short_url": "https://link.pinedance.click/mediclassics",
+      "repo": "https://github.com/pinedance/mediclassics",
+      "vendor": "github"
+    },
+    {
+      "name": "research",
+      "visibility": "public",
+      "category": "research",
+      "featured": true,
+      "status": "active",
+      "title": "Research Log",
+      "description": "지금까지 세상에 내보낸 논문·저역서·발표 연구 결과 아카이브",
+      "url": "https://research.pinedance.click",
+      "short_url": "https://link.pinedance.click/research",
+      "repo": "https://github.com/pinedance/research",
+      "vendor": "github"
+    },
+    {
+      "name": "book-km-formula-network",
+      "visibility": "public",
+      "category": "research",
+      "featured": false,
+      "status": "active",
+      "title": "한의 방제-본초 네트워크",
+      "description": "한의 처방과 본초 간 네트워크 분석 보고서",
+      "url": "https://book-km-formula-herb-network.pages.dev",
+      "short_url": "https://link.pinedance.click/book-km-formula-network",
+      "repo": "https://github.com/pinedance/prj-report-km-formual-herb-network",
+      "vendor": "cloudflare"
+    },
+    {
+      "name": "shanghanlun",
+      "visibility": "public",
+      "category": "education",
+      "featured": true,
+      "status": "active",
+      "title": "상한금궤Plus",
+      "description": "《상한론(傷寒論)》·《금궤요략(金匱要略)》 원문, 판본 비교 및 처방·본초 학습 아카이브",
+      "url": "https://shanghanlun.pinedance.click",
+      "short_url": "https://link.pinedance.click/shanghanlun",
+      "repo": "https://github.com/pinedance/shanghanlun",
+      "vendor": "github"
+    },
+    {
+      "name": "demo-reactive-note",
+      "visibility": "public",
+      "category": "education",
+      "featured": true,
+      "status": "active",
+      "title": "데이터 기반 리액티브 노트",
+      "description": "Quarto와 Observable JS로 수식·차트를 직접 조작하며 익히는 인터랙티브 교육 노트",
+      "url": "https://demo-reactive-note.pages.dev",
+      "short_url": "https://link.pinedance.click/demo-reactive-note",
+      "repo": "https://github.com/pinedance/demo-reactive-note",
+      "vendor": "cloudflare"
+    },
+    {
+      "name": "every-formula",
+      "visibility": "public",
+      "category": "apps",
+      "featured": true,
+      "status": "active",
+      "title": "EveryFormulas",
+      "description": "한의학 처방(방제) 탐색 및 네트워크 분석 웹 애플리케이션",
+      "url": "https://every-formula.netlify.app",
+      "short_url": "https://link.pinedance.click/every-formula",
+      "repo": "https://github.com/pinedance/demo-every-formula2",
+      "vendor": "netlify"
+    },
+    {
+      "name": "datalink",
+      "visibility": "public",
+      "category": "apps",
+      "featured": true,
+      "status": "active",
+      "title": "DataLink",
+      "description": "관심 주제를 Linked Data로 구조화하고 네트워크 그래프로 시각화하는 프로젝트",
+      "url": "https://datalink.pinedance.click",
+      "short_url": "https://link.pinedance.click/datalink",
+      "repo": "https://github.com/pinedance/datalink",
+      "vendor": "github"
+    },
+    {
+      "name": "demo-shinylive-symptom-herb",
+      "visibility": "public",
+      "category": "apps",
+      "featured": false,
+      "status": "active",
+      "title": "청강의감 병증-본초 분석",
+      "description": "《청강의감》 처방 데이터 기반 본초 중요도(HF-IFF) 및 민감도·특이도 분석 데모",
+      "url": "https://live-symptom-herb.pages.dev",
+      "short_url": "https://link.pinedance.click/demo-shinylive-symptom-herb",
+      "repo": "https://github.com/pinedance/demo-shinylive-symptom-herb",
+      "vendor": "cloudflare"
+    },
+    {
+      "name": "demo-shinylive-symptom-acupoint",
+      "visibility": "public",
+      "category": "apps",
+      "featured": false,
+      "status": "active",
+      "title": "침구자생경 경혈-병증 분석",
+      "description": "《침구자생경》 병증-경혈 임상 데이터 기반 통계적 연관성·트리맵 분석 데모",
+      "url": "https://live-symptom-acupoint.pages.dev",
+      "short_url": "https://link.pinedance.click/demo-shinylive-symptom-acupoint",
+      "repo": "https://github.com/pinedance/demo-shinylive-symptom-acupoint",
+      "vendor": "cloudflare"
+    },
+    {
+      "name": "www",
+      "visibility": "public",
+      "category": "portal",
+      "featured": false,
+      "status": "active",
+      "title": "Pinedance's One Fine Story",
+      "description": "개인 메인 홈페이지 및 대표 프로젝트 큐레이션",
+      "url": "https://www.pinedance.click",
+      "short_url": "https://link.pinedance.click/www",
+      "repo": "https://github.com/pinedance/www",
+      "vendor": "github"
+    }
+  ]
+}
