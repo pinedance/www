@@ -2,7 +2,7 @@
   "schema_version": 1,
   "site_name": "Pinedance Links",
   "base_url": "https://link.pinedance.click",
-  "generated_at": "2026-12-02T11:58:27.329Z",
+  "generated_at": "2026-12-02T12:09:34.439Z",
   "categories": [
     {
       "id": "portal",
@@ -164,7 +164,7 @@
       "name": "datalink",
       "visibility": "public",
       "category": "apps",
-      "featured": true,
+      "featured": false,
       "status": "active",
       "title": "DataLink",
       "description": "관심 주제를 Linked Data로 구조화하고 네트워크 그래프로 시각화하는 프로젝트",

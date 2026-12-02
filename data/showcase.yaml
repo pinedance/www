@@ -23,9 +23,6 @@ item_overrides:
   demo-reactive-note:
     image: images/demo-reactive-note.png
     tech_stack: [Quarto, Observable JS, Cloudflare Pages]
-  datalink:
-    image: images/datalink.png
-    tech_stack: [MkDocs Material, vis-network, GitHub Pages]
   every-formula:
     image: images/every-formula.png
     copyright: KIOM

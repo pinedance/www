@@ -24,11 +24,11 @@ class CatalogLoaderTests(unittest.TestCase):
         )
         self.catalog = parse_catalog_payload(self.raw_catalog)
 
-    def test_project_context_resolves_five_categories_and_eight_featured_items(self) -> None:
+    def test_project_context_resolves_four_categories_and_seven_featured_items(self) -> None:
         ctx = load_showcase_context(PROJECT_ROOT)
         self.assertEqual(
             [section.id for section in ctx.sections],
-            ["writing", "research", "education", "apps", "collaborations"],
+            ["writing", "research", "education", "collaborations"],
         )
         featured_names = [item.name for section in ctx.sections for item in section.items]
         self.assertEqual(
@@ -39,14 +39,13 @@ class CatalogLoaderTests(unittest.TestCase):
                 "research",
                 "shanghanlun",
                 "demo-reactive-note",
-                "datalink",
                 "every-formula",
                 "khfamilyclinic",
             ],
         )
         self.assertEqual(ctx.meta.site_name, "Pinedance Links")
         self.assertEqual(ctx.meta.public_count, 12)
-        self.assertEqual(ctx.meta.featured_count, 8)
+        self.assertEqual(ctx.meta.featured_count, 7)
 
         by_name = {
             item.name: item for section in ctx.sections for item in section.items
@@ -74,7 +73,7 @@ class CatalogLoaderTests(unittest.TestCase):
 
     def test_load_showcase_context_allows_skipping_image_validation(self) -> None:
         ctx = load_showcase_context(PROJECT_ROOT, validate_images=False)
-        self.assertEqual(ctx.meta.featured_count, 8)
+        self.assertEqual(ctx.meta.featured_count, 7)
 
     def test_rejects_private_visibility_entry(self) -> None:
         payload = copy.deepcopy(self.raw_catalog)
@@ -141,7 +140,7 @@ class SyncCatalogTests(unittest.TestCase):
                 output_path=out_path,
                 dry_run=True,
             )
-            self.assertEqual((pub_dry, feat_dry), (12, 8))
+            self.assertEqual((pub_dry, feat_dry), (12, 7))
             self.assertFalse(out_path.exists())
 
             pub_write, feat_write = sync_catalog(
@@ -150,7 +149,7 @@ class SyncCatalogTests(unittest.TestCase):
                 output_path=out_path,
                 dry_run=False,
             )
-            self.assertEqual((pub_write, feat_write), (12, 8))
+            self.assertEqual((pub_write, feat_write), (12, 7))
             self.assertTrue(out_path.is_file())
             written = json.loads(out_path.read_text(encoding="utf-8"))
             self.assertEqual(len(written["links"]), 13)
