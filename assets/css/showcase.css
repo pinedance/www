@@ -1,0 +1,103 @@
+.showcase-item {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.showcase-item--no-image {
+    display: block;
+}
+
+.showcase-image {
+    flex: 0 0 38%;
+}
+
+.showcase-image img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1280 / 768;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.showcase-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.showcase-title {
+    margin-top: 0;
+    margin-bottom: 0.6rem;
+    font-size: 1.05rem;
+}
+
+.showcase-badge {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.showcase-badge--archive {
+    background: rgba(0, 0, 0, 0.08);
+    color: var(--md-default-fg-color--light);
+}
+
+.showcase-copyright {
+    margin-left: 0.4rem;
+    font-size: 0.72rem;
+    color: var(--md-default-fg-color--light);
+}
+
+.showcase-description {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+}
+
+.showcase-tags {
+    margin-bottom: 0.75rem;
+}
+
+.showcase-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+/* 다크 모드 대응 */
+[data-md-color-scheme="slate"] .showcase-item {
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-md-color-scheme="slate"] .showcase-badge--archive {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+[data-md-color-scheme="slate"] .showcase-image img {
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* 모바일 반응형 */
+@media screen and (max-width: 768px) {
+    .showcase-item {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .showcase-image {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+}
