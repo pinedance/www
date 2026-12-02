@@ -47,6 +47,7 @@ class CatalogData:
     """Validated root payload parsed from catalog.json."""
 
     schema_version: int
+    site_name: str
     base_url: str
     generated_at: str
     categories: tuple[CatalogCategory, ...]
@@ -114,6 +115,7 @@ class ResolvedShowcaseSection:
 class CatalogMeta:
     """Catalog summary values exposed to MkDocs templates."""
 
+    site_name: str
     base_url: str
     generated_at: str
     public_count: int
@@ -253,6 +255,7 @@ def parse_catalog_payload(payload: object) -> CatalogData:
             f"Unsupported schema_version '{schema_version}'; expected {SUPPORTED_SCHEMA_VERSION}."
         )
 
+    site_name = _require_non_empty_str(root.get("site_name"), "site_name")
     base_url = _validate_https_url(root.get("base_url"), "base_url")
     generated_at = _require_non_empty_str(root.get("generated_at"), "generated_at")
     categories = _parse_categories(root.get("categories"))
@@ -266,6 +269,7 @@ def parse_catalog_payload(payload: object) -> CatalogData:
     )
     return CatalogData(
         schema_version=SUPPORTED_SCHEMA_VERSION,
+        site_name=site_name,
         base_url=base_url,
         generated_at=generated_at,
         categories=categories,
@@ -414,6 +418,7 @@ def resolve_showcase_context(
         )
 
     meta = CatalogMeta(
+        site_name=catalog.site_name,
         base_url=catalog.base_url,
         generated_at=catalog.generated_at,
         public_count=public_count,
@@ -428,11 +433,15 @@ def load_showcase_config_file(config_path: Path) -> ShowcaseConfig:
     return parse_showcase_config(raw_yaml)
 
 
-def load_showcase_context(project_root: Path) -> ShowcaseContext:
+def load_showcase_context(
+    project_root: Path,
+    *,
+    validate_images: bool = True,
+) -> ShowcaseContext:
     """Load, validate, and resolve showcase context for MkDocs and scripts."""
     catalog_path = project_root / CATALOG_RELATIVE_PATH
     showcase_path = project_root / SHOWCASE_RELATIVE_PATH
-    docs_dir = project_root / DOCS_RELATIVE_PATH
+    docs_dir = (project_root / DOCS_RELATIVE_PATH) if validate_images else None
 
     raw_catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     catalog = parse_catalog_payload(raw_catalog)

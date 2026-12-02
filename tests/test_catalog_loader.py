@@ -24,11 +24,11 @@ class CatalogLoaderTests(unittest.TestCase):
         )
         self.catalog = parse_catalog_payload(self.raw_catalog)
 
-    def test_project_context_resolves_four_categories_and_seven_featured_items(self) -> None:
+    def test_project_context_resolves_five_categories_and_eight_featured_items(self) -> None:
         ctx = load_showcase_context(PROJECT_ROOT)
         self.assertEqual(
             [section.id for section in ctx.sections],
-            ["writing", "research", "education", "apps"],
+            ["writing", "research", "education", "apps", "collaborations"],
         )
         featured_names = [item.name for section in ctx.sections for item in section.items]
         self.assertEqual(
@@ -39,26 +39,42 @@ class CatalogLoaderTests(unittest.TestCase):
                 "research",
                 "shanghanlun",
                 "demo-reactive-note",
-                "every-formula",
                 "datalink",
+                "every-formula",
+                "khfamilyclinic",
             ],
         )
-        self.assertEqual(ctx.meta.public_count, 11)
-        self.assertEqual(ctx.meta.featured_count, 7)
+        self.assertEqual(ctx.meta.site_name, "Pinedance Links")
+        self.assertEqual(ctx.meta.public_count, 12)
+        self.assertEqual(ctx.meta.featured_count, 8)
 
         by_name = {
             item.name: item for section in ctx.sections for item in section.items
         }
+        self.assertEqual(by_name["every-formula"].category, "collaborations")
         self.assertEqual(by_name["every-formula"].copyright, "KIOM")
         self.assertEqual(
             by_name["every-formula"].info_url,
             "https://link.pinedance.click/i/every-formula",
         )
+        self.assertEqual(by_name["khfamilyclinic"].category, "collaborations")
+        self.assertEqual(by_name["khfamilyclinic"].copyright, "경희가족한의원")
         self.assertEqual(
             by_name["shanghanlun"].tech_stack,
             ("Astro", "Vue", "Tailwind CSS"),
         )
-        self.assertIsNone(by_name["wordsview"].image)
+        for item in by_name.values():
+            self.assertEqual(item.image, f"images/{item.name}.png")
+
+    def test_rejects_missing_site_name(self) -> None:
+        payload = copy.deepcopy(self.raw_catalog)
+        del payload["site_name"]
+        with self.assertRaisesRegex(ValueError, "site_name"):
+            parse_catalog_payload(payload)
+
+    def test_load_showcase_context_allows_skipping_image_validation(self) -> None:
+        ctx = load_showcase_context(PROJECT_ROOT, validate_images=False)
+        self.assertEqual(ctx.meta.featured_count, 8)
 
     def test_rejects_private_visibility_entry(self) -> None:
         payload = copy.deepcopy(self.raw_catalog)
@@ -125,7 +141,7 @@ class SyncCatalogTests(unittest.TestCase):
                 output_path=out_path,
                 dry_run=True,
             )
-            self.assertEqual((pub_dry, feat_dry), (11, 7))
+            self.assertEqual((pub_dry, feat_dry), (12, 8))
             self.assertFalse(out_path.exists())
 
             pub_write, feat_write = sync_catalog(
@@ -134,10 +150,10 @@ class SyncCatalogTests(unittest.TestCase):
                 output_path=out_path,
                 dry_run=False,
             )
-            self.assertEqual((pub_write, feat_write), (11, 7))
+            self.assertEqual((pub_write, feat_write), (12, 8))
             self.assertTrue(out_path.is_file())
             written = json.loads(out_path.read_text(encoding="utf-8"))
-            self.assertEqual(len(written["links"]), 12)
+            self.assertEqual(len(written["links"]), 13)
 
     def test_sync_rejects_private_entry_without_touching_existing_output(self) -> None:
         raw_catalog = json.loads(

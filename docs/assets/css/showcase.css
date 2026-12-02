@@ -18,6 +18,10 @@
 .showcase-image img {
     display: block;
     width: 100%;
+    aspect-ratio: 1280 / 768;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid rgba(0, 0, 0, 0.08);
     border-radius: 6px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
@@ -79,6 +83,10 @@
 
 [data-md-color-scheme="slate"] .showcase-badge--archive {
     background: rgba(255, 255, 255, 0.12);
+}
+
+[data-md-color-scheme="slate"] .showcase-image img {
+    border-color: rgba(255, 255, 255, 0.14);
 }
 
 /* 모바일 반응형 */

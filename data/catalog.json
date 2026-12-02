@@ -1,8 +1,13 @@
 {
   "schema_version": 1,
+  "site_name": "Pinedance Links",
   "base_url": "https://link.pinedance.click",
-  "generated_at": "2026-12-02T08:53:34.212Z",
+  "generated_at": "2026-12-02T11:58:27.329Z",
   "categories": [
+    {
+      "id": "portal",
+      "label": "Portal"
+    },
     {
       "id": "writing",
       "label": "Writing"
@@ -20,11 +25,24 @@
       "label": "Apps & Data"
     },
     {
-      "id": "portal",
-      "label": "Portal"
+      "id": "collaborations",
+      "label": "Collaborations & Contributions"
     }
   ],
   "links": [
+    {
+      "name": "www",
+      "visibility": "public",
+      "category": "portal",
+      "featured": false,
+      "status": "active",
+      "title": "Pinedance's One Fine Story",
+      "description": "개인 메인 홈페이지 및 대표 프로젝트 큐레이션",
+      "url": "https://www.pinedance.click",
+      "short_url": "https://link.pinedance.click/www",
+      "repo": "https://github.com/pinedance/www",
+      "vendor": "github"
+    },
     {
       "name": "blog",
       "visibility": "public",
@@ -119,7 +137,7 @@
     {
       "name": "every-formula",
       "visibility": "public",
-      "category": "apps",
+      "category": "collaborations",
       "featured": true,
       "status": "active",
       "title": "EveryFormulas",
@@ -128,6 +146,19 @@
       "short_url": "https://link.pinedance.click/every-formula",
       "repo": "https://github.com/pinedance/demo-every-formula2",
       "vendor": "netlify"
+    },
+    {
+      "name": "khfamilyclinic",
+      "visibility": "public",
+      "category": "collaborations",
+      "featured": true,
+      "status": "active",
+      "title": "관평동 경희가족한의원",
+      "description": "대전 유성구 관평동 경희가족한의원 공식 홈페이지 (비염·다이어트·과민대장·교통사고 클리닉 안내)",
+      "url": "https://www.khfamilyclinic.com",
+      "short_url": "https://link.pinedance.click/khfamilyclinic",
+      "repo": null,
+      "vendor": "aws"
     },
     {
       "name": "datalink",
@@ -167,19 +198,6 @@
       "short_url": "https://link.pinedance.click/demo-shinylive-symptom-acupoint",
       "repo": "https://github.com/pinedance/demo-shinylive-symptom-acupoint",
       "vendor": "cloudflare"
-    },
-    {
-      "name": "www",
-      "visibility": "public",
-      "category": "portal",
-      "featured": false,
-      "status": "active",
-      "title": "Pinedance's One Fine Story",
-      "description": "개인 메인 홈페이지 및 대표 프로젝트 큐레이션",
-      "url": "https://www.pinedance.click",
-      "short_url": "https://link.pinedance.click/www",
-      "repo": "https://github.com/pinedance/www",
-      "vendor": "github"
     }
   ]
 }

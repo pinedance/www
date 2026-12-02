@@ -3,25 +3,34 @@ catalog_source_url: https://link.pinedance.click/catalog.json
 exclude_slugs:
   - www
 
-category_overrides: {}
+category_overrides:
+  collaborations:
+    description: 외부 기관·클라이언트 의뢰 및 협업 프로젝트
 
 item_overrides:
   blog:
-    image: images/blogs1.png
+    image: images/blog.png
     tech_stack: [Jekyll, GitHub Pages]
   wordsview:
+    image: images/wordsview.png
     tech_stack: [Jekyll, GitHub Pages]
   research:
-    image: images/research1.png
+    image: images/research.png
     tech_stack: [Jekyll, GitHub Pages]
   shanghanlun:
-    image: images/research2.png
+    image: images/shanghanlun.png
     tech_stack: [Astro, Vue, Tailwind CSS]
   demo-reactive-note:
+    image: images/demo-reactive-note.png
     tech_stack: [Quarto, Observable JS, Cloudflare Pages]
+  datalink:
+    image: images/datalink.png
+    tech_stack: [MkDocs Material, vis-network, GitHub Pages]
   every-formula:
-    image: images/appsnwebs3.png
+    image: images/every-formula.png
     copyright: KIOM
     tech_stack: [Vue.js, SPA, Netlify]
-  datalink:
-    tech_stack: [MkDocs Material, vis-network, GitHub Pages]
+  khfamilyclinic:
+    image: images/khfamilyclinic.png
+    copyright: 경희가족한의원
+    tech_stack: [MkDocs Material, AWS CloudFront]
