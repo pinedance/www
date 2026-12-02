@@ -24,8 +24,10 @@ uv run mkdocs serve
 uv run python scripts/sync_catalog.py
 uv run python scripts/sync_catalog.py --file data/catalog.json --dry-run
 
-# 대표작 URL 기준 스크린샷 재생성 (선택: playwright 설치 필요)
-uv add --dev playwright
-uv run playwright install chromium
-uv run python scripts/capture_snapshots.py
+# 대표작 URL 기준 스크린샷 재생성 (Playwright Chromium 설치 필요)
+# 리눅스 headless 환경에서는 한글 깨짐 방지를 위해 한국어 폰트(fonts-noto-cjk 또는 ~/.local/share/fonts/noto-cjk)가 필요합니다.
+uvx --from playwright playwright install chromium
+uv run --with playwright python scripts/capture_snapshots.py
+uv run --with playwright python scripts/capture_snapshots.py --missing-only
+uv run --with playwright python scripts/capture_snapshots.py --slug blog
 ```

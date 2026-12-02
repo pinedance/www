@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -16,6 +18,8 @@ DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "docs" / "images"
 DEFAULT_WIDTH = 1280
 DEFAULT_HEIGHT = 768
 DEFAULT_TIMEOUT_MS = 15000
+DEFAULT_SETTLE_MS = 800
+NETWORKIDLE_WAIT_MS = 5000
 
 
 def _select_targets(
@@ -35,20 +39,41 @@ def _select_targets(
     return selected
 
 
+def _warn_if_missing_korean_font() -> None:
+    if not sys.platform.startswith("linux") or shutil.which("fc-list") is None:
+        return
+    result = subprocess.run(
+        ["fc-list", ":lang=ko"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if not result.stdout.strip():
+        print(
+            "[capture_snapshots] WARNING: No Korean system font found (fc-list :lang=ko is empty). "
+            "Install fonts-noto-cjk or user fonts in ~/.local/share/fonts to avoid Hangul tofu.",
+            file=sys.stderr,
+        )
+
+
 def _capture_targets(
     targets: list[ResolvedShowcaseItem],
     output_dir: Path,
     width: int,
     height: int,
     timeout_ms: int,
+    settle_ms: int,
+    missing_only: bool,
 ) -> None:
     try:
+        from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
         from playwright.sync_api import sync_playwright
     except ImportError as exc:
         raise RuntimeError(
-            "Playwright is not installed. Run: uv add --dev playwright && uv run playwright install chromium"
+            "Playwright is not installed. Run: uvx --from playwright playwright install chromium"
         ) from exc
 
+    _warn_if_missing_korean_font()
     output_dir.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -56,6 +81,9 @@ def _capture_targets(
             page = browser.new_page(viewport={"width": width, "height": height})
             for item in targets:
                 dest_path = output_dir / f"{item.name}.png"
+                if missing_only and dest_path.is_file():
+                    print(f"[capture_snapshots] SKIP {item.name} (already exists: {dest_path})")
+                    continue
                 fd, tmp_name = tempfile.mkstemp(
                     prefix=f".{item.name}.",
                     suffix=".png",
@@ -64,7 +92,20 @@ def _capture_targets(
                 os.close(fd)
                 tmp_path = Path(tmp_name)
                 try:
-                    page.goto(item.url, wait_until="networkidle", timeout=timeout_ms)
+                    page.goto(item.url, wait_until="load", timeout=timeout_ms)
+                    try:
+                        page.wait_for_load_state(
+                            "networkidle",
+                            timeout=min(timeout_ms, NETWORKIDLE_WAIT_MS),
+                        )
+                    except PlaywrightTimeoutError:
+                        # Embedded maps or third-party widgets may keep requests open.
+                        pass
+                    page.evaluate(
+                        "() => document.fonts ? document.fonts.ready.then(() => true) : true"
+                    )
+                    if settle_ms > 0:
+                        page.wait_for_timeout(settle_ms)
                     page.screenshot(path=str(tmp_path))
                     os.replace(tmp_path, dest_path)
                     print(f"[capture_snapshots] {item.name}: {item.url} -> {dest_path}")
@@ -94,6 +135,17 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--width", type=int, default=DEFAULT_WIDTH)
     parser.add_argument("--height", type=int, default=DEFAULT_HEIGHT)
     parser.add_argument("--timeout-ms", type=int, default=DEFAULT_TIMEOUT_MS)
+    parser.add_argument(
+        "--settle-ms",
+        type=int,
+        default=DEFAULT_SETTLE_MS,
+        help=f"Extra settle delay in ms after load/fonts (default: {DEFAULT_SETTLE_MS}).",
+    )
+    parser.add_argument(
+        "--missing-only",
+        action="store_true",
+        help="Skip slugs whose target PNG file already exists.",
+    )
     return parser
 
 
@@ -101,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
     try:
-        context = load_showcase_context(PROJECT_ROOT)
+        context = load_showcase_context(PROJECT_ROOT, validate_images=False)
         all_items = tuple(item for section in context.sections for item in section.items)
         targets = _select_targets(all_items, args.slug)
         _capture_targets(
@@ -110,6 +162,8 @@ def main(argv: list[str] | None = None) -> int:
             width=args.width,
             height=args.height,
             timeout_ms=args.timeout_ms,
+            settle_ms=args.settle_ms,
+            missing_only=args.missing_only,
         )
     except Exception as exc:
         print(f"[capture_snapshots] ERROR: {exc}", file=sys.stderr)
