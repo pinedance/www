@@ -1,11 +1,6 @@
 name: Build and Deploy
 on:
   workflow_dispatch:
-    inputs:
-      tags:
-        description: 'Activate Manually'
-        required: true
-        type: boolean
   push:
     branches:
       - main

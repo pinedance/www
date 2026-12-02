@@ -4,7 +4,7 @@
 
 ## SSoT / SoC 구조
 
-- **카탈로그 스냅샷 (`data/catalog.json`)**: `https://link.pinedance.click/catalog.json`의 공개(`visibility: "public"`) 항목과 `category`·`featured` 분류를 그대로 소비하는 로컬 스냅샷입니다.
+- **라이브 카탈로그 우선 + 로컬 Fallback (`data/catalog.json`)**: `mkdocs build`·`mkdocs serve` 실행 시 `https://link.pinedance.click/catalog.json`을 우선 fetch해 `visibility: "public"` 항목과 `category`·`featured` 분류를 반영하고, 네트워크/HTTP 오류 시에만 로컬 스냅샷(`data/catalog.json`)으로 fallback합니다(`CATALOG_SOURCE=remote|local|remote-strict`, 기본값 `remote`). 단, 스키마·보안 위반은 fallback 없이 즉시 실패합니다.
 - **표시 오버라이드 (`data/showcase.yaml`)**: URL·카테고리를 중복 선언하지 않고, `catalog_source_url`, `exclude_slugs`, `www` 전용 스크린샷(`image`)·`tech_stack`·`copyright`만 관리합니다.
 - **프로필 단일 정본 (`docs/aboutme.md`)**: 개인 소개와 연락처의 단일 정본입니다. 전체 공개 서비스 목록·단축 URL·QR 코드는 `link.pinedance.click`으로 위임합니다.
 
@@ -13,14 +13,16 @@
 ```bash
 uv sync --locked --all-extras --dev
 uv run python -m unittest discover -s tests -v
-uv run mkdocs build --strict
+uv run mkdocs build --strict                   # 기본값: 라이브 fetch + 로컬 fallback
+CATALOG_SOURCE=local uv run mkdocs build --strict          # 오프라인 로컬 스냅샷 고정
+CATALOG_SOURCE=remote-strict uv run mkdocs build --strict  # 라이브 fetch 실패 시 즉시 중단
 uv run mkdocs serve
 ```
 
-## 카탈로그 동기화 및 스냅샷
+## 카탈로그 스냅샷 갱신 및 스크린샷
 
 ```bash
-# 원격 link.pinedance.click/catalog.json 검증 및 data/catalog.json 동기화
+# fallback용 로컬 스냅샷(data/catalog.json) 수동 갱신 및 검증
 uv run python scripts/sync_catalog.py
 uv run python scripts/sync_catalog.py --file data/catalog.json --dry-run
 
