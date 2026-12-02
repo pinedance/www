@@ -1,10 +1,15 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.error import URLError
 from urllib.parse import urlparse
+from urllib.request import Request, urlopen
 
 import yaml
 
@@ -15,6 +20,15 @@ SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CATALOG_RELATIVE_PATH = Path("data/catalog.json")
 SHOWCASE_RELATIVE_PATH = Path("data/showcase.yaml")
 DOCS_RELATIVE_PATH = Path("docs")
+CATALOG_FETCH_TIMEOUT_SECONDS = 10
+CATALOG_USER_AGENT = "pinedance-www-catalog-loader/1.0"
+CATALOG_SOURCE_ENV_VAR = "CATALOG_SOURCE"
+DEFAULT_CATALOG_SOURCE_MODE = "remote"
+VALID_CATALOG_SOURCE_MODES = frozenset({"remote", "local", "remote-strict"})
+
+
+class CatalogFetchError(RuntimeError):
+    """Raised when fetching the remote catalog fails at the transport/HTTP layer."""
 
 
 @dataclass(frozen=True)
@@ -120,6 +134,7 @@ class CatalogMeta:
     generated_at: str
     public_count: int
     featured_count: int
+    source: str = "local"
 
 
 @dataclass(frozen=True)
@@ -349,10 +364,47 @@ def parse_showcase_config(payload: object) -> ShowcaseConfig:
     )
 
 
+def resolve_catalog_source_mode(raw_mode: str | None = None) -> str:
+    """Resolve and validate the catalog loading mode from env or explicit argument."""
+    candidate = os.environ.get(CATALOG_SOURCE_ENV_VAR) if raw_mode is None else raw_mode
+    if candidate is None or not candidate.strip():
+        return DEFAULT_CATALOG_SOURCE_MODE
+    normalized = candidate.strip().lower()
+    if normalized not in VALID_CATALOG_SOURCE_MODES:
+        allowed = ", ".join(sorted(VALID_CATALOG_SOURCE_MODES))
+        raise ValueError(
+            f"Invalid {CATALOG_SOURCE_ENV_VAR} '{candidate}': expected one of {allowed}."
+        )
+    return normalized
+
+
+def fetch_catalog_payload(
+    url: str,
+    *,
+    timeout: int = CATALOG_FETCH_TIMEOUT_SECONDS,
+) -> object:
+    """Fetch and decode catalog JSON over HTTPS, raising CatalogFetchError on transport failure."""
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or not parsed.netloc:
+        raise ValueError(f"Refusing non-HTTPS catalog URL: '{url}'.")
+    request = Request(
+        url,
+        headers={"Accept": "application/json", "User-Agent": CATALOG_USER_AGENT},
+    )
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            raw_bytes = response.read()
+    except (URLError, TimeoutError, OSError) as exc:
+        raise CatalogFetchError(f"Failed to fetch catalog from '{url}': {exc}") from exc
+    return json.loads(raw_bytes.decode("utf-8"))
+
+
 def resolve_showcase_context(
     catalog: CatalogData,
     config: ShowcaseConfig,
     docs_dir: Path | None = None,
+    *,
+    catalog_source: str = "local",
 ) -> ShowcaseContext:
     """Merge catalog entries with presentation overrides and validate referenced assets."""
     category_ids = frozenset(cat.id for cat in catalog.categories)
@@ -423,6 +475,7 @@ def resolve_showcase_context(
         generated_at=catalog.generated_at,
         public_count=public_count,
         featured_count=featured_count,
+        source=catalog_source,
     )
     return ShowcaseContext(sections=tuple(sections), meta=meta)
 
@@ -433,17 +486,53 @@ def load_showcase_config_file(config_path: Path) -> ShowcaseConfig:
     return parse_showcase_config(raw_yaml)
 
 
+def _read_local_catalog_payload(catalog_path: Path) -> object:
+    return json.loads(catalog_path.read_text(encoding="utf-8"))
+
+
 def load_showcase_context(
     project_root: Path,
     *,
     validate_images: bool = True,
+    source_mode: str = "local",
+    fetcher: Callable[[str, int], object] | None = None,
+    timeout: int = CATALOG_FETCH_TIMEOUT_SECONDS,
 ) -> ShowcaseContext:
     """Load, validate, and resolve showcase context for MkDocs and scripts."""
+    if source_mode not in VALID_CATALOG_SOURCE_MODES:
+        allowed = ", ".join(sorted(VALID_CATALOG_SOURCE_MODES))
+        raise ValueError(
+            f"Invalid source_mode '{source_mode}': expected one of {allowed}."
+        )
+
     catalog_path = project_root / CATALOG_RELATIVE_PATH
     showcase_path = project_root / SHOWCASE_RELATIVE_PATH
     docs_dir = (project_root / DOCS_RELATIVE_PATH) if validate_images else None
-
-    raw_catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    catalog = parse_catalog_payload(raw_catalog)
     config = load_showcase_config_file(showcase_path)
-    return resolve_showcase_context(catalog, config, docs_dir=docs_dir)
+
+    if source_mode == "local":
+        raw_catalog = _read_local_catalog_payload(catalog_path)
+        resolved_source = "local"
+    else:
+        fetch_fn = fetcher or (lambda url, t: fetch_catalog_payload(url, timeout=t))
+        try:
+            raw_catalog = fetch_fn(config.catalog_source_url, timeout)
+            resolved_source = "remote"
+        except CatalogFetchError as exc:
+            if source_mode == "remote-strict":
+                raise
+            print(
+                f"[catalog_loader] NOTICE: Live catalog unavailable ({config.catalog_source_url}: {exc}); "
+                f"falling back to local snapshot '{catalog_path}'.",
+                file=sys.stderr,
+            )
+            raw_catalog = _read_local_catalog_payload(catalog_path)
+            resolved_source = "local-fallback"
+
+    catalog = parse_catalog_payload(raw_catalog)
+    return resolve_showcase_context(
+        catalog,
+        config,
+        docs_dir=docs_dir,
+        catalog_source=resolved_source,
+    )

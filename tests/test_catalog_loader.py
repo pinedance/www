@@ -1,15 +1,21 @@
 from __future__ import annotations
 
+import contextlib
 import copy
+import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from catalog_loader import (
+    CatalogFetchError,
     load_showcase_context,
     parse_catalog_payload,
     parse_showcase_config,
+    resolve_catalog_source_mode,
     resolve_showcase_context,
 )
 from scripts.sync_catalog import main as sync_catalog_main, sync_catalog
@@ -74,6 +80,73 @@ class CatalogLoaderTests(unittest.TestCase):
     def test_load_showcase_context_allows_skipping_image_validation(self) -> None:
         ctx = load_showcase_context(PROJECT_ROOT, validate_images=False)
         self.assertEqual(ctx.meta.featured_count, 7)
+        self.assertEqual(ctx.meta.source, "local")
+
+    def test_remote_mode_uses_live_catalog_when_available(self) -> None:
+        live_payload = copy.deepcopy(self.raw_catalog)
+        live_payload["site_name"] = "Pinedance Links Live"
+
+        def fake_fetcher(url: str, timeout: int) -> object:
+            self.assertEqual(url, "https://link.pinedance.click/catalog.json")
+            self.assertGreater(timeout, 0)
+            return live_payload
+
+        ctx = load_showcase_context(
+            PROJECT_ROOT,
+            source_mode="remote",
+            fetcher=fake_fetcher,
+        )
+        self.assertEqual(ctx.meta.source, "remote")
+        self.assertEqual(ctx.meta.site_name, "Pinedance Links Live")
+
+    def test_remote_mode_falls_back_to_local_snapshot_on_fetch_error(self) -> None:
+        def failing_fetcher(url: str, timeout: int) -> object:
+            raise CatalogFetchError(f"network down for {url} ({timeout}s)")
+
+        stderr_buf = io.StringIO()
+        with contextlib.redirect_stderr(stderr_buf):
+            ctx = load_showcase_context(
+                PROJECT_ROOT,
+                source_mode="remote",
+                fetcher=failing_fetcher,
+            )
+        self.assertEqual(ctx.meta.source, "local-fallback")
+        self.assertEqual(ctx.meta.site_name, "Pinedance Links")
+        self.assertEqual(ctx.meta.featured_count, 7)
+        self.assertIn("NOTICE:", stderr_buf.getvalue())
+
+    def test_remote_mode_fails_fast_on_invalid_remote_payload(self) -> None:
+        bad_payload = copy.deepcopy(self.raw_catalog)
+        bad_payload["links"][0]["visibility"] = "private"
+
+        with self.assertRaisesRegex(ValueError, "visibility"):
+            load_showcase_context(
+                PROJECT_ROOT,
+                source_mode="remote",
+                fetcher=lambda _url, _timeout: bad_payload,
+            )
+
+    def test_remote_strict_mode_raises_on_fetch_error(self) -> None:
+        def failing_fetcher(url: str, timeout: int) -> object:
+            raise CatalogFetchError(f"timeout {url}")
+
+        with self.assertRaises(CatalogFetchError):
+            load_showcase_context(
+                PROJECT_ROOT,
+                source_mode="remote-strict",
+                fetcher=failing_fetcher,
+            )
+
+    def test_resolve_catalog_source_mode_defaults_to_remote_and_rejects_invalid(self) -> None:
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(resolve_catalog_source_mode(), "remote")
+        with mock.patch.dict(os.environ, {"CATALOG_SOURCE": "   "}, clear=True):
+            self.assertEqual(resolve_catalog_source_mode(), "remote")
+        with mock.patch.dict(os.environ, {"CATALOG_SOURCE": "LOCAL"}, clear=True):
+            self.assertEqual(resolve_catalog_source_mode(), "local")
+        self.assertEqual(resolve_catalog_source_mode("remote-strict"), "remote-strict")
+        with self.assertRaisesRegex(ValueError, "CATALOG_SOURCE"):
+            resolve_catalog_source_mode("invalid-mode")
 
     def test_rejects_private_visibility_entry(self) -> None:
         payload = copy.deepcopy(self.raw_catalog)

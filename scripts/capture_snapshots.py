@@ -12,7 +12,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from catalog_loader import ResolvedShowcaseItem, load_showcase_context
+from catalog_loader import (
+    ResolvedShowcaseItem,
+    load_showcase_context,
+    resolve_catalog_source_mode,
+)
 
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "docs" / "images"
 DEFAULT_WIDTH = 1280
@@ -153,7 +157,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
     try:
-        context = load_showcase_context(PROJECT_ROOT, validate_images=False)
+        context = load_showcase_context(
+            PROJECT_ROOT,
+            validate_images=False,
+            source_mode=resolve_catalog_source_mode(),
+        )
         all_items = tuple(item for section in context.sections for item in section.items)
         targets = _select_targets(all_items, args.slug)
         _capture_targets(

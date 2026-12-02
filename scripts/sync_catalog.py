@@ -6,9 +6,6 @@ import os
 import sys
 import tempfile
 from pathlib import Path
-from urllib.error import URLError
-from urllib.parse import urlparse
-from urllib.request import Request, urlopen
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -18,26 +15,13 @@ from catalog_loader import (
     CATALOG_RELATIVE_PATH,
     DOCS_RELATIVE_PATH,
     SHOWCASE_RELATIVE_PATH,
+    fetch_catalog_payload,
     load_showcase_config_file,
     parse_catalog_payload,
     resolve_showcase_context,
 )
 
 DEFAULT_TIMEOUT_SECONDS = 15
-USER_AGENT = "pinedance-www-catalog-sync/1.0"
-
-
-def _fetch_json_url(url: str, timeout: int) -> object:
-    parsed = urlparse(url)
-    if parsed.scheme != "https" or not parsed.netloc:
-        raise ValueError(f"Refusing non-HTTPS catalog URL: '{url}'.")
-    request = Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
-    try:
-        with urlopen(request, timeout=timeout) as response:
-            raw_bytes = response.read()
-    except URLError as exc:
-        raise RuntimeError(f"Failed to fetch catalog from '{url}': {exc}") from exc
-    return json.loads(raw_bytes.decode("utf-8"))
 
 
 def _read_json_file(file_path: Path) -> object:
@@ -80,7 +64,7 @@ def sync_catalog(
         raw_payload = _read_json_file(source_file)
     else:
         target_url = source_url or config.catalog_source_url
-        raw_payload = _fetch_json_url(target_url, timeout=timeout)
+        raw_payload = fetch_catalog_payload(target_url, timeout=timeout)
 
     catalog = parse_catalog_payload(raw_payload)
     context = resolve_showcase_context(
