@@ -49,4 +49,6 @@ desc: ""
 
 ## Contacts
 
-[:simple-mailboxdotorg: E-Mail](mailto:{{extra.info.email}}){ .md-button } [:simple-github: Github]( {{extra.urls.github}} ){ .md-button } [:octicons-link-24: {{ catalog_meta.site_name }}]({{ catalog_meta.base_url }}){ .md-button target="_blank" rel="noopener noreferrer" }
+:material-email: `{{ extra.info.email | replace('@', ' [at] ') }}`
+
+[:simple-github: Github]( {{extra.urls.github}} ){ .md-button } [:octicons-link-24: {{ catalog_meta.site_name }}]({{ catalog_meta.base_url }}){ .md-button target="_blank" rel="noopener noreferrer" }
