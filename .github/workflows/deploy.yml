@@ -33,6 +33,12 @@ jobs:
 
       - name: Install the project
         run: uv sync --locked --all-extras --dev
-        
+
+      - name: Run unit tests
+        run: uv run python -m unittest discover -s tests -v
+
+      - name: Build strict verification
+        run: uv run mkdocs build --strict
+
       - name: Build the Site
         run: uv run mkdocs gh-deploy --force
