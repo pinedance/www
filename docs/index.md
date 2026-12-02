@@ -1,48 +1,24 @@
 ---
 ---
 
-# Pinedances's One Fine Story
+# Pinedance's One Fine Story
 
-운영 중인 웹페이지들
+분야별 대표 프로젝트 큐레이션입니다. 전체 공개 서비스와 아카이브는 [link.pinedance.click]({{ catalog_meta.base_url }}){ target="_blank" rel="noopener noreferrer" }에서 확인할 수 있습니다.
 
-## Blogs
+{% for section in showcase_sections %}
+## {{ section.label }}
 
-{% with items = showcase.blogs %}
-{% for item in items %}
-{% with item=item %}
+{% if section.description %}
+{{ section.description }}
+
+{% endif %}
+{% for item in section.items %}
 {% include "showcase_item.html" %}
-{% endwith %}
+
 {% endfor %}
-{% endwith %}
-
-## Research
-
-{% with items = showcase.research %}
-{% for item in items %}
-{% with item=item %}
-{% include "showcase_item.html" %}
-{% endwith %}
 {% endfor %}
-{% endwith %}
+## More Projects & Links
 
-## Education
+아카이브와 실험 데모를 포함한 전체 공개 프로젝트({{ catalog_meta.public_count }}개) 및 서비스별 단축 URL·QR 코드는 링크 디렉터리에서 관리합니다.
 
-교육 자료
-
-- [상한금궤Plus]( {{ showcase.urls.shanghanlun }})
-
-- [How to Analysis Text Data of Traditional East Asian Medicine](https://nbviewer.org/github/pinedance/workshop-KM-data-analysis/blob/master/notebooks/README.ipynb)
-
-## Apps & Webs
-
-{% with items = showcase.appsnwebs %}
-{% for item in items %}
-{% with item=item %}
-{% include "showcase_item.html" %}
-{% endwith %}
-{% endfor %}
-{% endwith %}
-
-<!--
-## 기고
--->
+[:octicons-link-24: 전체 링크 디렉터리 ({{ catalog_meta.base_url }})]({{ catalog_meta.base_url }}){ .md-button .md-button--primary target="_blank" rel="noopener noreferrer" }

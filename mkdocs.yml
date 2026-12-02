@@ -7,10 +7,6 @@ site_url: https://www.pinedance.click
 
 nav:
   - Main: index.md
-  # - Blogs: home/blogs.md
-  # - Researchs: home/researchs.md
-  # - Projects: home/projects.md
-  - "ZAYO Soft": zayosoft.md
   - AboutMe: aboutme.md
 
 extra:
@@ -108,8 +104,6 @@ plugins:
   - search
   - macros:
       include_dir: include
-      include_yaml:
-        - showcase: data/showcase.yaml
 
 extra_css:
   - assets/css/custom.css

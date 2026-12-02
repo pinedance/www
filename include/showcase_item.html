@@ -1,38 +1,37 @@
-<div class="showcase-item">
+<div class="showcase-item{% if not item.image %} showcase-item--no-image{% endif %}">
+  {% if item.image %}
   <div class="showcase-image">
-    {% if item.link %}
-    <a href="{{ item.link }}" target="_blank">
+    <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
       <img src="{{ item.image }}" alt="{{ item.title }} 스냅샷">
     </a>
-    {% else %}
-    <img src="{{ item.image }}" alt="{{ item.title }} 스냅샷">
-    {% endif %}
   </div>
+  {% endif %}
   <div class="showcase-content">
-    <p class="showcase-title">{{ item.title }}
+    <p class="showcase-title">
+      <strong>{{ item.title }}</strong>
+      {% if item.status == "archive" %}
+      <span class="showcase-badge showcase-badge--archive">Archive</span>
+      {% endif %}
       {% if item.copyright %}
-      <span class="showcase-copyright">
-        &copy; {{ item.copyright }}
-      </span>
+      <span class="showcase-copyright">&copy; {{ item.copyright }}</span>
       {% endif %}
     </p>
-
-    <p>{{ item.description }}</p>
-
+    <p class="showcase-description">{{ item.description }}</p>
     {% if item.tech_stack %}
-    <div class="article-tags">
+    <div class="article-tags showcase-tags">
       {% for stack in item.tech_stack %}
       <span class="md-tag">{{ stack }}</span>
       {% endfor %}
     </div>
     {% endif %}
-
-
-    {% if item.link %}
-    <p>
-      <a href="{{ item.link }}" target="_blank">사이트 방문하기</a>
+    <p class="showcase-actions">
+      <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">사이트 방문하기</a>
+      <span aria-hidden="true">·</span>
+      <a href="{{ item.info_url }}" target="_blank" rel="noopener noreferrer">QR / 정보</a>
+      {% if item.repo %}
+      <span aria-hidden="true">·</span>
+      <a href="{{ item.repo }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      {% endif %}
     </p>
-    {% endif %}
-
   </div>
 </div>

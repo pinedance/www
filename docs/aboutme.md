@@ -49,4 +49,4 @@ desc: ""
 
 ## Contacts
 
-[:simple-mailboxdotorg: E-Mail](mailto:{{extra.info.email}}){ .md-button } [:simple-github: Github]( {{extra.urls.github}} ){ .md-button }
+[:simple-mailboxdotorg: E-Mail](mailto:{{extra.info.email}}){ .md-button } [:simple-github: Github]( {{extra.urls.github}} ){ .md-button } [:octicons-link-24: Links]({{ catalog_meta.base_url }}){ .md-button target="_blank" rel="noopener noreferrer" }
